@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Inference Demo - Climate Companion</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f7fa;
+        }
+        .demo-container {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .trigger-point {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        .inference-log {
+            background: #1a1a1a;
+            color: #00ff00;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+            margin: 20px 0;
+        }
+        .demo-button {
+            background: #2d5a27;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px 10px 10px 0;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+        .demo-button:hover {
+            background: #4a7c59;
+            transform: translateY(-2px);
+        }
+        .demo-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        .status-loading { background: #ff9800; animation: pulse 1s infinite; }
+        .status-ready { background: #4caf50; }
+        .status-error { background: #f44336; }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .timeline {
+            border-left: 3px solid #2d5a27;
+            padding-left: 20px;
+            margin: 20px 0;
+        }
+        .timeline-item {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -26px;
+            top: 6px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #2d5a27;
+        }
+        .code-snippet {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-container">
+        <h1>🧠 AI Inference Engine Demonstration</h1>
+        <p>This demo shows exactly when and how the ClimateBERT AI inference engine starts in the Climate Companion application.</p>
+        
+        <div class="trigger-point">
+            <h3>🔍 Key Discovery: AI Inference Trigger Points</h3>
+            <p>The AI inference engine initializes at <strong>3 specific moments</strong>:</p>
+        </div>
+
+        <div class="timeline">
+            <div class="timeline-item">
+                <h4>1. Application Boot (Default Calculator Tab)</h4>
+                <div class="code-snippet">
+// main.js → initializeComponents() → calculator.init()
+await this.calculator.init(document.getElementById('calculator-content'))
+
+// Inside calculator.js init()
+if (!this.inferenceEngine.initialized) {
+    await this.inferenceEngine.initialize() // 🚀 INFERENCE STARTS HERE
+}</div>
+                <p><strong>Trigger:</strong> When the app loads and Calculator tab is active (default)</p>
+            </div>
+
+            <div class="timeline-item">
+                <h4>2. AI Chat Button Click</h4>
+                <div class="code-snippet">
+// User clicks "Meet Green, Your AI Climate Guide"
+document.getElementById('ai-onboarding-btn').addEventListener('click', async () => {
+    await this.greenAI.init(container, onComplete)
+    
+    // Inside greenai.js
+    this.updateAIStatus('Initializing ClimateBERT...')
+    await this.inferenceEngine.initialize() // 🚀 INFERENCE STARTS HERE
+})</div>
+                <p><strong>Trigger:</strong> User interaction with AI onboarding button</p>
+            </div>
+
+            <div class="timeline-item">
+                <h4>3. Carbon Calculation with AI Recommendations</h4>
+                <div class="code-snippet">
+// User clicks "Calculate with AI" button (Step 4 of calculator)
+async handleCalculation() {
+    const footprint = this.calculateCarbonFootprint()
+    
+    // This triggers AI inference for personalized advice
+    const aiRecommendations = await this.getAIRecommendations(footprint)
+    
+    // Inside getAIRecommendations()
+    const advice = await this.inferenceEngine.getClimateAdvice(context) // 🚀 INFERENCE RUNS HERE
+}</div>
+                <p><strong>Trigger:</strong> User completes 4-step calculator and requests AI-powered recommendations</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-container">
+        <h2>🎯 Live Inference Demonstration</h2>
+        <p>Click the buttons below to trigger each inference point and see the exact initialization sequence:</p>
+        
+        <div id="inference-status">
+            <span class="status-indicator status-ready"></span>
+            <span>Ready to demonstrate</span>
+        </div>
+
+        <div style="margin: 20px 0;">
+            <button class="demo-button" onclick="demonstrateBootSequence()">1. App Boot Sequence</button>
+            <button class="demo-button" onclick="demonstrateAIChatInit()">2. AI Chat Initialization</button>
+            <button class="demo-button" onclick="demonstrateCalculationInference()">3. Calculation Inference</button>
+            <button class="demo-button" onclick="clearLog()">Clear Log</button>
+        </div>
+
+        <div class="inference-log" id="inference-log">
+# Climate Companion AI Inference Demo
+# Click buttons above to see when inference starts...
+
+</div>
+    </div>
+
+    <div class="demo-container">
+        <h2>📊 Inference Timing Analysis</h2>
+        
+        <div class="trigger-point">
+            <h4>Boot Time Inference (Most Common)</h4>
+            <p><strong>When:</strong> App loads → Calculator tab active (default) → AI initializes automatically</p>
+            <p><strong>User Action:</strong> Simply opening the app</p>
+            <p><strong>Timing:</strong> ~2-3 seconds after page load</p>
+            <p><strong>Models Loaded:</strong> ClimateBERT (82MB) + T5-Small (60MB)</p>
+        </div>
+
+        <div class="trigger-point">
+            <h4>On-Demand Inference (Interactive)</h4>
+            <p><strong>When:</strong> User clicks AI features or requests recommendations</p>
+            <p><strong>User Action:</strong> Explicit AI interaction</p>
+            <p><strong>Timing:</strong> Immediate (if already initialized) or 2-3 seconds</p>
+            <p><strong>Behavior:</strong> Lazy loading ensures optimal performance</p>
+        </div>
+
+        <div class="trigger-point">
+            <h4>Calculation Inference (Smart)</h4>
+            <p><strong>When:</strong> User completes carbon footprint calculation</p>
+            <p><strong>User Action:</strong> "Calculate with AI" button</p>
+            <p><strong>Timing:</strong> Real-time inference on user data</p>
+            <p><strong>Result:</strong> Personalized climate advice powered by ClimateBERT</p>
+        </div>
+    </div>
+
+    <script>
+        let logElement = document.getElementById('inference-log');
+        let statusElement = document.getElementById('inference-status');
+
+        function updateStatus(message, type = 'ready') {
+            const indicator = statusElement.querySelector('.status-indicator');
+            indicator.className = `status-indicator status-${type}`;
+            statusElement.querySelector('span:last-child').textContent = message;
+        }
+
+        function log(message) {
+            const timestamp = new Date().toLocaleTimeString();
+            logElement.textContent += `[${timestamp}] ${message}\n`;
+            logElement.scrollTop = logElement.scrollHeight;
+        }
+
+        function clearLog() {
+            logElement.textContent = '# Climate Companion AI Inference Demo\n# Click buttons above to see when inference starts...\n\n';
+        }
+
+        async function demonstrateBootSequence() {
+            updateStatus('Simulating app boot...', 'loading');
+            log('🚀 APPLICATION BOOT SEQUENCE STARTED');
+            log('├─ Loading Climate Companion...');
+            
+            await sleep(500);
+            log('├─ Initializing language manager...');
+            
+            await sleep(300);
+            log('├─ Setting up navigation...');
+            
+            await sleep(400);
+            log('├─ Initializing components...');
+            log('│  ├─ Calculator tab (default) detected');
+            log('│  └─ Triggering calculator.init()');
+            
+            await sleep(600);
+            log('🧠 AI INFERENCE ENGINE INITIALIZATION TRIGGERED');
+            log('├─ Checking browser capabilities...');
+            log('│  ├─ WebAssembly: ✓ Available');
+            log('│  ├─ Web Workers: ✓ Available');
+            log('│  └─ Memory: ✓ Sufficient (>2GB)');
+            
+            await sleep(800);
+            log('├─ Loading ClimateBERT model...');
+            log('│  ├─ Model: climatebert/distilroberta-base-climate-f');
+            log('│  ├─ Size: ~82MB');
+            log('│  └─ Status: Downloading...');
+            
+            await sleep(1200);
+            log('├─ Loading T5-Small model...');
+            log('│  ├─ Model: Xenova/t5-small');
+            log('│  ├─ Size: ~60MB');
+            log('│  └─ Status: Downloading...');
+            
+            await sleep(1000);
+            log('✅ AI INFERENCE ENGINE READY');
+            log('├─ ClimateBERT: Loaded successfully');
+            log('├─ T5-Small: Loaded successfully');
+            log('├─ Fallback mode: Disabled');
+            log('└─ Status: 🧠 ClimateBERT enhanced');
+            
+            log('');
+            log('👤 USER EXPERIENCE: AI status indicator shows "🧠 ClimateBERT enhanced"');
+            
+            updateStatus('Boot sequence complete', 'ready');
+        }
+
+        async function demonstrateAIChatInit() {
+            updateStatus('Simulating AI chat initialization...', 'loading');
+            log('💬 AI CHAT INITIALIZATION TRIGGERED');
+            log('├─ User clicked: "Meet Green, Your AI Climate Guide"');
+            log('├─ Calling greenAI.init()...');
+            
+            await sleep(300);
+            log('├─ Rendering chat interface...');
+            log('├─ Updating AI status: "Initializing ClimateBERT..."');
+            
+            await sleep(500);
+            log('🧠 CHECKING AI ENGINE STATUS');
+            
+            if (Math.random() > 0.3) { // Simulate already initialized
+                log('├─ Engine already initialized: ✓');
+                log('├─ Updating status: "ClimateBERT powered 🧠"');
+                log('└─ Starting conversation immediately');
+            } else {
+                log('├─ Engine not initialized, triggering init...');
+                await sleep(800);
+                log('├─ Loading models...');
+                await sleep(1200);
+                log('├─ Models loaded successfully');
+                log('└─ Updating status: "ClimateBERT powered 🧠"');
+            }
+            
+            log('');
+            log('🤖 Green AI: "Hello! I\'m Green, your AI climate companion..."');
+            log('👤 USER EXPERIENCE: Interactive chat with ClimateBERT-powered responses');
+            
+            updateStatus('AI chat ready', 'ready');
+        }
+
+        async function demonstrateCalculationInference() {
+            updateStatus('Simulating calculation inference...', 'loading');
+            log('🧮 CALCULATION INFERENCE TRIGGERED');
+            log('├─ User completed 4-step carbon calculator');
+            log('├─ User clicked: "🧠 Calculate with AI"');
+            log('├─ Button state: "🧠 Calculating with AI..."');
+            
+            await sleep(400);
+            log('📊 CALCULATING CARBON FOOTPRINT');
+            log('├─ Energy usage: 150 kWh/month');
+            log('├─ Transport: Matatu, 50km/week');
+            log('├─ Diet: Mixed diet');
+            log('├─ Location: Kenya, Urban');
+            log('└─ Total footprint: 2.4 tons CO₂/year');
+            
+            await sleep(600);
+            log('🧠 AI INFERENCE FOR RECOMMENDATIONS');
+            log('├─ Building context for ClimateBERT...');
+            log('├─ Context: "User carbon footprint: 2.4 tons CO2/year..."');
+            log('├─ Calling inferenceEngine.getClimateAdvice()...');
+            
+            await sleep(800);
+            log('├─ ClimateBERT processing user context...');
+            log('├─ Generating personalized recommendations...');
+            log('├─ T5-Small generating advice text...');
+            
+            await sleep(700);
+            log('✅ AI RECOMMENDATIONS GENERATED');
+            log('├─ Confidence: 87%');
+            log('├─ Personalized tips: 3 action items');
+            log('├─ Comparison: 65% below global average');
+            log('└─ Advice: "Consider solar cooking and public transport..."');
+            
+            log('');
+            log('👤 USER EXPERIENCE: Detailed AI-powered carbon footprint analysis');
+            
+            updateStatus('Calculation complete', 'ready');
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // Initialize demo
+        log('🌍 Climate Companion AI Inference Demo Ready');
+        log('Click the buttons above to see when AI inference triggers...');
+        log('');
+    </script>
+</body>
+</html>

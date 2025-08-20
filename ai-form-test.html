@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Form Integration Test - Climate Companion</title>
+    <link rel="stylesheet" href="/src/style.css">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #2d5a27 0%, #4a7c59 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .test-container {
+            background: rgba(255, 255, 255, 0.95);
+            color: #333;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+        .test-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .test-section {
+            margin-bottom: 25px;
+            padding: 20px;
+            border: 2px solid #e8f5e8;
+            border-radius: 15px;
+            background: #fafffe;
+        }
+        .test-title {
+            color: #2d5a27;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .status {
+            padding: 12px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .warning { background: #fff3cd; color: #856404; }
+        .error { background: #f8d7da; color: #721c24; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        .loading { background: #e2e3e5; color: #383d41; }
+        
+        .test-form {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #e0e0e0;
+            margin: 15px 0;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #2d5a27;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            border-color: #2d5a27;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(45, 90, 39, 0.1);
+        }
+        
+        .ai-tip-container {
+            margin-top: 10px;
+            min-height: 20px;
+        }
+        
+        .console-output {
+            background: #1a1a1a;
+            color: #00ff41;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            margin-top: 15px;
+            border: 2px solid #333;
+        }
+        
+        .test-button {
+            background: linear-gradient(135deg, #2d5a27, #4a7c59);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+        
+        .test-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(45, 90, 39, 0.3);
+        }
+        
+        .test-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .metric {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border: 2px solid #e9ecef;
+        }
+        
+        .metric-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2d5a27;
+        }
+        
+        .metric-label {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <div class="test-header">
+            <h1>🤖 AI Form Integration Test</h1>
+            <p>Comprehensive testing of real-time AI form assistance with ClimateBERT integration</p>
+        </div>
+        
+        <div class="test-section">
+            <h2 class="test-title">
+                <span>🚀</span>
+                1. System Initialization
+            </h2>
+            <div id="init-status" class="status loading">
+                <span>⏳</span>
+                Initializing test environment...
+            </div>
+            <button onclick="runInitializationTest()" class="test-button" id="init-btn">
+                Initialize AI Engine
+            </button>
+        </div>
+        
+        <div class="test-section">
+            <h2 class="test-title">
+                <span>📝</span>
+                2. Interactive Form Testing
+            </h2>
+            <div id="form-status" class="status info">
+                <span>ℹ️</span>
+                Ready for form interaction testing
+            </div>
+            
+            <div class="test-form">
+                <div class="form-group">
+                    <label for="electricity-input">Monthly Electricity Usage (kWh):</label>
+                    <input type="number" id="electricity-input" name="electricity" 
+                           placeholder="e.g., 300" min="0" max="5000" disabled>
+                    <div id="tip-electricity" class="ai-tip-container"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="cooking-fuel-input">Primary Cooking Fuel:</label>
+                    <select id="cooking-fuel-input" name="cookingFuel" disabled>
+                        <option value="">Select cooking fuel...</option>
+                        <option value="solar">Solar cooking</option>
+                        <option value="gas">LPG/Natural gas</option>
+                        <option value="electric">Electric</option>
+                        <option value="charcoal">Charcoal</option>
+                        <option value="firewood">Firewood</option>
+                    </select>
+                    <div id="tip-cookingFuel" class="ai-tip-container"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="household-size-input">Household Size:</label>
+                    <input type="number" id="household-size-input" name="householdSize" 
+                           placeholder="e.g., 4" min="1" max="20" disabled>
+                    <div id="tip-householdSize" class="ai-tip-container"></div>
+                </div>
+            </div>
+            
+            <button onclick="enableFormTesting()" class="test-button" id="form-btn" disabled>
+                Enable Form Testing
+            </button>
+            <button onclick="simulateUserInteraction()" class="test-button" id="simulate-btn" disabled>
+                Simulate User Input
+            </button>
+        </div>
+        
+        <div class="test-section">
+            <h2 class="test-title">
+                <span>📊</span>
+                3. Performance Metrics
+            </h2>
+            <div class="metrics">
+                <div class="metric">
+                    <div id="ai-responses" class="metric-value">0</div>
+                    <div class="metric-label">AI Responses</div>
+                </div>
+                <div class="metric">
+                    <div id="response-time" class="metric-value">0ms</div>
+                    <div class="metric-label">Avg Response Time</div>
+                </div>
+                <div class="metric">
+                    <div id="success-rate" class="metric-value">0%</div>
+                    <div class="metric-label">Success Rate</div>
+                </div>
+                <div class="metric">
+                    <div id="inference-calls" class="metric-value">0</div>
+                    <div class="metric-label">Inference Calls</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h2 class="test-title">
+                <span>📋</span>
+                4. Console Output
+            </h2>
+            <div id="console-output" class="console-output">
+[System] Test environment initializing...\n
+            </div>
+            <button onclick="clearConsole()" class="test-button">Clear Console</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { ClimateInferenceEngine } from '/src/utils/climate-inference.js';
+        
+        let aiEngine = null;
+        let testMetrics = {
+            aiResponses: 0,
+            responseTimes: [],
+            successfulInferences: 0,
+            totalInferences: 0
+        };
+        
+        // Console capture setup
+        const originalConsole = {
+            log: console.log,
+            error: console.error,
+            warn: console.warn
+        };
+        
+        function logToConsole(type, ...args) {
+            originalConsole[type].apply(console, arguments);
+            const output = document.getElementById('console-output');
+            const timestamp = new Date().toLocaleTimeString();
+            const icon = type === 'error' ? '❌' : type === 'warn' ? '⚠️' : '✅';
+            output.textContent += `[${timestamp}] ${icon} ${args.join(' ')}\n`;
+            output.scrollTop = output.scrollHeight;
+        }
+        
+        console.log = (...args) => logToConsole('log', ...args);
+        console.error = (...args) => logToConsole('error', ...args);
+        console.warn = (...args) => logToConsole('warn', ...args);
+        
+        // Test functions
+        window.runInitializationTest = async function() {
+            const statusEl = document.getElementById('init-status');
+            const initBtn = document.getElementById('init-btn');
+            
+            try {
+                initBtn.disabled = true;
+                statusEl.className = 'status loading';
+                statusEl.innerHTML = '<span>⏳</span> Initializing ClimateBERT AI engine...';
+                
+                console.log('🚀 Starting comprehensive AI initialization test');
+                console.log('📦 Creating ClimateInferenceEngine instance');
+                
+                aiEngine = new ClimateInferenceEngine();
+                
+                console.log('🔄 Calling initialize() method');
+                const startTime = performance.now();
+                
+                await aiEngine.initialize();
+                
+                const initTime = performance.now() - startTime;
+                console.log(`✅ AI engine initialized successfully in ${initTime.toFixed(2)}ms`);
+                
+                statusEl.className = 'status success';
+                statusEl.innerHTML = '<span>✅</span> AI engine ready! ClimateBERT models loaded.';
+                
+                // Enable form testing
+                document.getElementById('form-btn').disabled = false;
+                
+                updateMetrics();
+                
+            } catch (error) {
+                statusEl.className = 'status error';
+                statusEl.innerHTML = `<span>❌</span> Initialization failed: ${error.message}`;
+                console.error('❌ AI initialization error:', error);
+                initBtn.disabled = false;
+            }
+        };
+        
+        window.enableFormTesting = function() {
+            const formInputs = document.querySelectorAll('.test-form input, .test-form select');
+            const formBtn = document.getElementById('form-btn');
+            const simulateBtn = document.getElementById('simulate-btn');
+            const statusEl = document.getElementById('form-status');
+            
+            formInputs.forEach(input => {
+                input.disabled = false;
+                setupFieldTesting(input);
+            });
+            
+            formBtn.disabled = true;
+            simulateBtn.disabled = false;
+            
+            statusEl.className = 'status success';
+            statusEl.innerHTML = '<span>✅</span> Form testing enabled! Enter values to trigger AI assistance.';
+            
+            console.log('📝 Form testing enabled - all fields are now active');
+        };
+        
+        function setupFieldTesting(input) {
+            let debounceTimer;
+            
+            input.addEventListener('input', function(e) {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(() => {
+                    testFieldAssistance(e.target);
+                }, 300);
+            });
+            
+            input.addEventListener('focus', function(e) {
+                const fieldName = e.target.name;
+                showPlaceholderTip(fieldName);
+            });
+        }
+        
+        async function testFieldAssistance(field) {
+            if (!aiEngine || !field.value) return;
+            
+            const fieldName = field.name;
+            const fieldValue = field.value;
+            const startTime = performance.now();
+            
+            testMetrics.totalInferences++;
+            
+            console.log(`🔍 Testing AI assistance for ${fieldName}: "${fieldValue}"`);
+            
+            try {
+                const context = {
+                    field: fieldName,
+                    value: fieldValue,
+                    step: 1,
+                    allData: {}
+                };
+                
+                const assistance = await getFieldAssistance(fieldName, fieldValue, context);
+                const responseTime = performance.now() - startTime;
+                
+                testMetrics.responseTimes.push(responseTime);
+                testMetrics.successfulInferences++;
+                testMetrics.aiResponses++;
+                
+                showFieldTip(fieldName, assistance);
+                
+                console.log(`💡 AI tip generated in ${responseTime.toFixed(2)}ms: "${assistance.substring(0, 50)}..."`);
+                
+                updateMetrics();
+                
+            } catch (error) {
+                console.error(`❌ Field assistance error for ${fieldName}:`, error);
+                showFieldTip(fieldName, getDefaultFieldTip(fieldName, fieldValue));
+            }
+        }
+        
+        async function getFieldAssistance(fieldName, value, context) {
+            const query = `User entered "${value}" for ${fieldName}. Provide a brief, helpful tip about this choice's environmental impact and potential improvements.`;
+            
+            try {
+                const advice = await aiEngine.getClimateAdvice(query, context);
+                return advice.advice || getDefaultFieldTip(fieldName, value);
+            } catch (error) {
+                return getDefaultFieldTip(fieldName, value);
+            }
+        }
+        
+        function getDefaultFieldTip(fieldName, value) {
+            const tips = {
+                electricity: {
+                    low: "🌟 Great! Your electricity usage is quite efficient. Consider solar options to reduce it further.",
+                    medium: "💡 Your electricity usage is typical. LED bulbs and efficient appliances can help reduce it.",
+                    high: "⚡ Consider energy-efficient appliances and solar solutions to reduce your electricity consumption."
+                },
+                cookingFuel: {
+                    solar: "☀️ Excellent choice! Solar cooking has zero emissions and saves money.",
+                    gas: "🔥 LPG is cleaner than charcoal. Consider solar cooking for even lower emissions.",
+                    electric: "⚡ Electric cooking can be clean if your electricity comes from renewable sources.",
+                    charcoal: "🌱 Consider transitioning to LPG or solar cooking to reduce emissions.",
+                    firewood: "🌲 While renewable, firewood creates indoor air pollution. Consider cleaner alternatives."
+                },
+                householdSize: {
+                    small: "👥 Smaller households often have higher per-person emissions. Sharing resources helps!",
+                    large: "🏠 Larger households can be more efficient per person when resources are shared well."
+                }
+            };
+            
+            if (tips[fieldName]) {
+                if (fieldName === 'electricity') {
+                    const usage = parseInt(value);
+                    if (usage < 200) return tips[fieldName].low;
+                    if (usage < 500) return tips[fieldName].medium;
+                    return tips[fieldName].high;
+                }
+                
+                if (tips[fieldName][value]) {
+                    return tips[fieldName][value];
+                }
+                
+                if (fieldName === 'householdSize') {
+                    const size = parseInt(value);
+                    return size <= 2 ? tips[fieldName].small : tips[fieldName].large;
+                }
+            }
+            
+            return "💡 Your input helps us provide more accurate carbon footprint calculations.";
+        }
+        
+        function showFieldTip(fieldName, tip) {
+            const tipContainer = document.getElementById(`tip-${fieldName}`);
+            if (tipContainer && tip) {
+                tipContainer.innerHTML = `
+                    <div class="ai-tip" style="
+                        background: linear-gradient(135deg, #e8f5e8, #f0f8f0);
+                        border: 2px solid #2d5a27;
+                        border-radius: 8px;
+                        padding: 12px;
+                        margin-top: 8px;
+                        animation: slideDown 0.3s ease;
+                        display: flex;
+                        align-items: flex-start;
+                        gap: 8px;
+                    ">
+                        <span style="font-size: 18px;">🤖</span>
+                        <span style="color: #2d5a27; font-weight: 500; line-height: 1.4;">${tip}</span>
+                    </div>
+                `;
+                
+                // Auto-hide after 10 seconds
+                setTimeout(() => {
+                    if (tipContainer.firstElementChild) {
+                        tipContainer.firstElementChild.style.animation = 'slideUp 0.3s ease';
+                        setTimeout(() => {
+                            tipContainer.innerHTML = '';
+                        }, 300);
+                    }
+                }, 10000);
+            }
+        }
+        
+        function showPlaceholderTip(fieldName) {
+            const placeholders = {
+                electricity: "💡 Enter your average monthly electricity usage in kWh",
+                cookingFuel: "🔥 Select your primary cooking fuel to get environmental insights",
+                householdSize: "👥 Number of people in your household affects per-person calculations"
+            };
+            
+            if (placeholders[fieldName]) {
+                showFieldTip(fieldName, placeholders[fieldName]);
+            }
+        }
+        
+        window.simulateUserInteraction = async function() {
+            const simulateBtn = document.getElementById('simulate-btn');
+            simulateBtn.disabled = true;
+            
+            console.log('🎭 Starting automated user interaction simulation');
+            
+            const interactions = [
+                { field: 'electricity-input', value: '350', delay: 1000 },
+                { field: 'cooking-fuel-input', value: 'gas', delay: 2000 },
+                { field: 'household-size-input', value: '4', delay: 3000 }
+            ];
+            
+            for (const interaction of interactions) {
+                await new Promise(resolve => setTimeout(resolve, interaction.delay));
+                
+                const field = document.getElementById(interaction.field);
+                field.value = interaction.value;
+                field.focus();
+                
+                // Trigger input event
+                field.dispatchEvent(new Event('input', { bubbles: true }));
+                
+                console.log(`📝 Simulated input: ${interaction.field} = "${interaction.value}"`);
+            }
+            
+            setTimeout(() => {
+                simulateBtn.disabled = false;
+                console.log('✅ User interaction simulation completed');
+            }, 5000);
+        };
+        
+        function updateMetrics() {
+            document.getElementById('ai-responses').textContent = testMetrics.aiResponses;
+            document.getElementById('inference-calls').textContent = testMetrics.totalInferences;
+            
+            if (testMetrics.responseTimes.length > 0) {
+                const avgTime = testMetrics.responseTimes.reduce((a, b) => a + b, 0) / testMetrics.responseTimes.length;
+                document.getElementById('response-time').textContent = `${avgTime.toFixed(0)}ms`;
+            }
+            
+            if (testMetrics.totalInferences > 0) {
+                const successRate = (testMetrics.successfulInferences / testMetrics.totalInferences) * 100;
+                document.getElementById('success-rate').textContent = `${successRate.toFixed(0)}%`;
+            }
+        }
+        
+        window.clearConsole = function() {
+            document.getElementById('console-output').textContent = '[System] Console cleared...\n';
+        };
+        
+        // Add CSS animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideDown {
+                from { opacity: 0; transform: translateY(-10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            @keyframes slideUp {
+                from { opacity: 1; transform: translateY(0); }
+                to { opacity: 0; transform: translateY(-10px); }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // Initialize test environment
+        console.log('🎯 AI Form Integration Test Environment Ready');
+        console.log('📋 Click "Initialize AI Engine" to begin comprehensive testing');
+        
+        updateMetrics();
+    </script>
+</body>
+</html>

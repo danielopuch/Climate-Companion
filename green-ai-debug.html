@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Green AI Debug - Climate Companion</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #e8f5e8 0%, #f0f8f0 100%);
+        }
+        
+        .debug-container {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .debug-header {
+            background: linear-gradient(135deg, #2d5a27 0%, #4a7c59 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .test-button {
+            background: linear-gradient(135deg, #2d5a27 0%, #4a7c59 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+            transition: transform 0.2s;
+        }
+        
+        .test-button:hover {
+            transform: translateY(-2px);
+        }
+        
+        .status-box {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-family: monospace;
+        }
+        
+        .status-success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        
+        .status-error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        
+        .status-warning {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+        }
+        
+        #console-output {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+            margin: 20px 0;
+        }
+        
+        .ai-chat {
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .ai-status {
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="debug-container">
+        <div class="debug-header">
+            <h1>🔧 Green AI Initialization Debug</h1>
+            <p>This page helps diagnose why Green AI shows "Rule-based mode (AI unavailable)" instead of properly initializing ClimateBERT.</p>
+        </div>
+        
+        <div class="test-controls">
+            <button class="test-button" id="test-climate-btn">🧪 Test Climate Inference Engine</button>
+            <button class="test-button" id="test-greenai-btn">🤖 Test Green AI Component</button>
+            <button class="test-button" id="clear-console-btn">🧹 Clear Console</button>
+        </div>
+        
+        <div id="status-display"></div>
+        
+        <div id="console-output"></div>
+        
+        <div class="ai-chat" id="ai-chat" style="display: none;">
+            <h3>Green AI Chat Interface</h3>
+            <div id="ai-status" class="ai-status"></div>
+            <div id="ai-messages"></div>
+            <input type="text" id="ai-input" placeholder="Type a climate question..." style="width: 70%; padding: 10px; margin: 10px 5px;">
+            <button id="send-message-btn" style="padding: 10px 20px;">Send</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { ClimateInferenceEngine } from './src/utils/climate-inference.js';
+        import { GreenAI } from './src/components/greenai.js';
+        
+        // Global variables for testing
+        window.climateEngine = null;
+        window.greenAI = null;
+        
+        // Console capture
+        const originalConsole = {
+            log: console.log,
+            error: console.error,
+            warn: console.warn,
+            info: console.info
+        };
+        
+        function captureConsole() {
+            const output = document.getElementById('console-output');
+            
+            ['log', 'error', 'warn', 'info'].forEach(method => {
+                console[method] = function(...args) {
+                    originalConsole[method].apply(console, args);
+                    
+                    const timestamp = new Date().toLocaleTimeString();
+                    const message = args.map(arg => 
+                        typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)
+                    ).join(' ');
+                    
+                    const color = {
+                        log: '#e2e8f0',
+                        error: '#fed7d7',
+                        warn: '#fef5e7',
+                        info: '#bee3f8'
+                    }[method];
+                    
+                    output.innerHTML += `<div style="color: ${color}; margin: 5px 0;">[${timestamp}] ${method.toUpperCase()}: ${message}</div>`;
+                    output.scrollTop = output.scrollHeight;
+                };
+            });
+        }
+        
+        // Initialize console capture
+        captureConsole();
+        
+        // Test functions
+        window.testClimateInference = async function() {
+            const statusDiv = document.getElementById('status-display');
+            statusDiv.innerHTML = '<div class="status-box status-warning">🔄 Initializing Climate Inference Engine...</div>';
+            
+            try {
+                console.log('🧪 STARTING CLIMATE INFERENCE ENGINE TEST');
+                console.log('========================================');
+                
+                window.climateEngine = new ClimateInferenceEngine();
+                await window.climateEngine.initialize();
+                
+                console.log('📊 ENGINE STATUS REPORT:');
+                console.log('├─ Initialized:', window.climateEngine.initialized);
+                console.log('├─ Fallback Mode:', window.climateEngine.models.fallbackMode);
+                console.log('├─ Classifier Model:', window.climateEngine.models.classifier ? 'Loaded' : 'Not loaded');
+                console.log('├─ Advisor Model:', window.climateEngine.models.advisor ? 'Loaded' : 'Not loaded');
+                console.log('└─ Knowledge Base:', Object.keys(window.climateEngine.knowledgeBase).length + ' entries');
+                
+                if (window.climateEngine.models.fallbackMode) {
+                    statusDiv.innerHTML = '<div class="status-box status-error">❌ Climate Inference Engine initialized in FALLBACK MODE</div>';
+                } else {
+                    statusDiv.innerHTML = '<div class="status-box status-success">✅ Climate Inference Engine initialized with AI MODELS</div>';
+                    
+                    // Test AI inference
+                    console.log('🧪 Testing AI inference...');
+                    const testResult = await window.climateEngine.analyzeText('What are renewable energy sources?');
+                    console.log('Test result:', testResult);
+                }
+                
+            } catch (error) {
+                console.error('❌ Climate Inference Engine test failed:', error);
+                statusDiv.innerHTML = '<div class="status-box status-error">❌ Climate Inference Engine FAILED to initialize</div>';
+            }
+        };
+        
+        window.testGreenAI = async function() {
+            const statusDiv = document.getElementById('status-display');
+            const chatDiv = document.getElementById('ai-chat');
+            const aiStatusDiv = document.getElementById('ai-status');
+            
+            statusDiv.innerHTML = '<div class="status-box status-warning">🔄 Initializing Green AI Component...</div>';
+            
+            try {
+                console.log('🤖 STARTING GREEN AI COMPONENT TEST');
+                console.log('===================================');
+                
+                // Create a mock container for Green AI
+                const mockContainer = document.createElement('div');
+                mockContainer.id = 'green-ai-container';
+                if (!document.getElementById('green-ai-container')) {
+                    document.body.appendChild(mockContainer);
+                }
+                
+                window.greenAI = new GreenAI();
+                await window.greenAI.init(mockContainer, (userData) => {
+                    console.log('Green AI onComplete callback:', userData);
+                });
+                
+                console.log('📊 GREEN AI STATUS REPORT:');
+                console.log('├─ Component initialized:', window.greenAI ? 'Yes' : 'No');
+                
+                if (window.greenAI && window.greenAI.inferenceEngine) {
+                    console.log('├─ Climate engine connected:', 'Yes');
+                    console.log('├─ Engine fallback mode:', window.greenAI.inferenceEngine.models.fallbackMode);
+                    console.log('├─ Engine initialized:', window.greenAI.inferenceEngine.initialized);
+                    
+                    if (window.greenAI.inferenceEngine.models.fallbackMode) {
+                        statusDiv.innerHTML = '<div class="status-box status-error">❌ Green AI initialized but using FALLBACK MODE</div>';
+                        aiStatusDiv.innerHTML = '<div style="color: orange;">⚠️ Rule-based mode (AI unavailable)</div>';
+                    } else {
+                        statusDiv.innerHTML = '<div class="status-box status-success">✅ Green AI initialized with AI MODELS</div>';
+                        aiStatusDiv.innerHTML = '<div style="color: green;">🤖 ClimateBERT powered - AI ready!</div>';
+                    }
+                } else {
+                    statusDiv.innerHTML = '<div class="status-box status-error">❌ Green AI failed to connect to climate engine</div>';
+                    aiStatusDiv.innerHTML = '<div style="color: red;">❌ Initialization failed</div>';
+                }
+                
+                chatDiv.style.display = 'block';
+                
+            } catch (error) {
+                console.error('❌ Green AI Component test failed:', error);
+                statusDiv.innerHTML = '<div class="status-box status-error">❌ Green AI Component FAILED to initialize</div>';
+            }
+        };
+        
+        window.sendAIMessage = async function() {
+            const input = document.getElementById('ai-input');
+            const messagesDiv = document.getElementById('ai-messages');
+            const userMessage = input.value.trim();
+            
+            if (!userMessage || !window.greenAI) return;
+            
+            // Display user message
+            messagesDiv.innerHTML += `<div style="background: #e2f7ff; padding: 10px; margin: 5px 0; border-radius: 6px;"><strong>You:</strong> ${userMessage}</div>`;
+            
+            try {
+                // Get AI response through the inference engine
+                const response = await window.greenAI.inferenceEngine.getClimateAdvice(userMessage, {});
+                const responseText = response.content || response.explanation || response.text || 'No response generated';
+                messagesDiv.innerHTML += `<div style="background: #f0fff0; padding: 10px; margin: 5px 0; border-radius: 6px;"><strong>Green AI:</strong> ${responseText}</div>`;
+            } catch (error) {
+                messagesDiv.innerHTML += `<div style="background: #ffe0e0; padding: 10px; margin: 5px 0; border-radius: 6px;"><strong>Error:</strong> ${error.message}</div>`;
+            }
+            
+            input.value = '';
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        };
+        
+        window.clearConsole = function() {
+            document.getElementById('console-output').innerHTML = '';
+            document.getElementById('status-display').innerHTML = '';
+        };
+        
+        // Auto-run initial test
+        console.log('🔧 Green AI Debug Page Loaded');
+        console.log('Use the buttons above to test different components');
+        console.log('Check the console output below for detailed debugging information');
+        
+        // Add event listeners to buttons
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('test-climate-btn').addEventListener('click', window.testClimateInference);
+            document.getElementById('test-greenai-btn').addEventListener('click', window.testGreenAI);
+            document.getElementById('clear-console-btn').addEventListener('click', window.clearConsole);
+            document.getElementById('send-message-btn').addEventListener('click', window.sendAIMessage);
+            
+            // Allow Enter key to send messages
+            document.getElementById('ai-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    window.sendAIMessage();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

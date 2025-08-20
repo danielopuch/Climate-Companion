@@ -1,0 +1,36 @@
+{
+  "name": "climate-companion",
+  "private": false,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Open-source web tool for carbon footprint calculation with multi-language support and accessibility features",
+  "author": "Climate Companion Community",
+  "license": "MIT",
+  "keywords": [
+    "climate",
+    "carbon-footprint",
+    "sustainability",
+    "accessibility",
+    "multilingual",
+    "uganda",
+    "open-source"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "echo \"Tests will be added in future versions\"",
+    "lint": "echo \"Linting will be added in future versions\""
+  },
+  "devDependencies": {
+    "vite": "^7.0.4"
+  },
+  "dependencies": {
+    "@huggingface/hub": "^2.4.0",
+    "@huggingface/inference": "^4.6.1",
+    "@xenova/transformers": "^2.17.2"
+  },
+  "optionalDependencies": {
+    "onnxruntime-web": "^1.22.0"
+  }
+}

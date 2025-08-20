@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Form Assistance Test</title>
+    <link rel="stylesheet" href="/src/style.css">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .test-container {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 2px solid #f0f0f0;
+            border-radius: 15px;
+        }
+        .test-title {
+            color: #2d5a27;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+            font-weight: 600;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-weight: 500;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .warning { background: #fff3cd; color: #856404; }
+        .error { background: #f8d7da; color: #721c24; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        
+        #test-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        #test-input:focus {
+            border-color: #2d5a27;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(45, 90, 39, 0.1);
+        }
+        
+        .console-output {
+            background: #1a1a1a;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🤖 AI Form Assistance Test</h1>
+        <p>This page tests the real-time AI form assistance system with ClimateBERT integration.</p>
+        
+        <div class="test-section">
+            <h2 class="test-title">1. AI Engine Initialization</h2>
+            <div id="init-status" class="status info">Initializing AI engine...</div>
+            <button onclick="testAIInitialization()" class="cta-button primary">Test AI Initialization</button>
+        </div>
+        
+        <div class="test-section">
+            <h2 class="test-title">2. Field-Level AI Assistance</h2>
+            <div id="field-status" class="status info">Ready to test field assistance...</div>
+            <label for="test-input">Home Energy Usage (kWh/month):</label>
+            <input type="number" id="test-input" placeholder="Enter your monthly electricity usage" min="0" max="5000">
+            <div id="ai-suggestion-panel" class="ai-suggestion-panel" style="display: none;">
+                <div class="suggestion-header">
+                    <span class="suggestion-icon">🤖</span>
+                    <span class="suggestion-title">AI Insights</span>
+                </div>
+                <div class="suggestion-content">
+                    <p id="suggestion-text">Analyzing your input...</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h2 class="test-title">3. Real-time AI Tips</h2>
+            <div id="tips-status" class="status info">Enter values above to see AI tips...</div>
+            <div id="field-tip" class="field-tip" style="display: none;">
+                <span class="tip-icon">💡</span>
+                <span id="tip-text">AI tip will appear here</span>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h2 class="test-title">4. Console Output</h2>
+            <div id="console-output" class="console-output">Console logs will appear here...\n</div>
+            <button onclick="clearConsole()" class="cta-button secondary">Clear Console</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { ClimateInferenceEngine } from '/src/utils/climate-inference.js';
+        
+        let aiEngine = null;
+        let originalConsoleLog = console.log;
+        
+        // Capture console logs
+        console.log = function(...args) {
+            originalConsoleLog.apply(console, arguments);
+            const output = document.getElementById('console-output');
+            const timestamp = new Date().toLocaleTimeString();
+            output.textContent += `[${timestamp}] ${args.join(' ')}\n`;
+            output.scrollTop = output.scrollHeight;
+        };
+        
+        // Test AI initialization
+        window.testAIInitialization = async function() {
+            const statusEl = document.getElementById('init-status');
+            
+            try {
+                statusEl.className = 'status info';
+                statusEl.textContent = 'Initializing ClimateBERT AI engine...';
+                
+                console.log('🚀 Starting AI engine initialization test...');
+                aiEngine = new ClimateInferenceEngine();
+                
+                console.log('🔄 Calling initialize() method...');
+                await aiEngine.initialize();
+                
+                statusEl.className = 'status success';
+                statusEl.textContent = '✅ AI engine initialized successfully!';
+                console.log('✅ AI engine ready for inference');
+                
+                // Enable field testing
+                setupFieldTesting();
+                
+            } catch (error) {
+                statusEl.className = 'status error';
+                statusEl.textContent = `❌ Initialization failed: ${error.message}`;
+                console.error('❌ AI initialization error:', error);
+            }
+        };
+        
+        // Setup field testing
+        function setupFieldTesting() {
+            const input = document.getElementById('test-input');
+            const statusEl = document.getElementById('field-status');
+            
+            statusEl.className = 'status success';
+            statusEl.textContent = '✅ Ready for field-level AI assistance testing';
+            
+            let debounceTimer;
+            
+            input.addEventListener('input', function(e) {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(() => {
+                    testFieldAssistance(e.target.value);
+                }, 500);
+            });
+            
+            input.addEventListener('focus', function() {
+                showFieldTip('💡 Enter your monthly electricity usage to get personalized AI insights');
+            });
+        }
+        
+        // Test field assistance
+        async function testFieldAssistance(value) {
+            if (!aiEngine || !value) return;
+            
+            const panel = document.getElementById('ai-suggestion-panel');
+            const suggestionText = document.getElementById('suggestion-text');
+            
+            try {
+                console.log(`🔍 Testing AI assistance for value: ${value}`);
+                
+                // Show panel
+                panel.style.display = 'block';
+                suggestionText.textContent = 'Analyzing your input with ClimateBERT...';
+                
+                // Test AI inference
+                const context = `User entered home energy usage: ${value} kWh per month`;
+                const result = await aiEngine.getRecommendation(context, 'energy');
+                
+                console.log('🤖 AI recommendation received:', result);
+                
+                // Display result
+                suggestionText.innerHTML = `
+                    <strong>Energy Usage Analysis:</strong><br>
+                    ${result.recommendation || 'Based on your usage, here are some insights...'}<br>
+                    <small>Confidence: ${result.confidence || 'High'}</small>
+                `;
+                
+                // Show contextual tip
+                showFieldTip(getContextualTip(parseFloat(value)));
+                
+            } catch (error) {
+                console.error('❌ Field assistance error:', error);
+                suggestionText.textContent = 'Unable to provide AI insights at this time.';
+            }
+        }
+        
+        // Show field tip
+        function showFieldTip(message) {
+            const tip = document.getElementById('field-tip');
+            const tipText = document.getElementById('tip-text');
+            const statusEl = document.getElementById('tips-status');
+            
+            tipText.textContent = message;
+            tip.style.display = 'block';
+            
+            statusEl.className = 'status success';
+            statusEl.textContent = '✅ AI tip displayed';
+            
+            console.log('💡 Field tip shown:', message);
+        }
+        
+        // Get contextual tip based on value
+        function getContextualTip(value) {
+            if (value < 300) {
+                return 'Great! Your energy usage is below average. Consider renewable energy sources.';
+            } else if (value < 800) {
+                return 'Your usage is average. LED bulbs and smart thermostats can help reduce consumption.';
+            } else if (value < 1500) {
+                return 'Higher than average usage. Consider energy audit and efficient appliances.';
+            } else {
+                return 'Very high usage detected. Significant savings possible through efficiency improvements.';
+            }
+        }
+        
+        // Clear console
+        window.clearConsole = function() {
+            document.getElementById('console-output').textContent = 'Console cleared...\n';
+        };
+        
+        // Auto-start test
+        console.log('🎯 AI Form Assistance Test Page Loaded');
+        console.log('📋 Click "Test AI Initialization" to begin testing');
+    </script>
+</body>
+</html>

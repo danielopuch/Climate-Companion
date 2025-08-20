@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Calculator Demo - Climate Companion</title>
+    <link rel="stylesheet" href="/src/style.css">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #2d5a27 0%, #4a7c59 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .demo-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        
+        .demo-header {
+            background: linear-gradient(135deg, #2d5a27, #4a7c59);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .demo-header h1 {
+            margin: 0 0 10px 0;
+            font-size: 2.5em;
+        }
+        
+        .demo-header p {
+            margin: 0;
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+        
+        .demo-content {
+            padding: 30px;
+        }
+        
+        .status-panel {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .status-panel.loading {
+            border-color: #ffc107;
+            background: #fff3cd;
+        }
+        
+        .status-panel.success {
+            border-color: #28a745;
+            background: #d4edda;
+        }
+        
+        .status-panel.error {
+            border-color: #dc3545;
+            background: #f8d7da;
+        }
+        
+        .calculator-wrapper {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 2px solid #e9ecef;
+        }
+        
+        .demo-button {
+            background: linear-gradient(135deg, #2d5a27, #4a7c59);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .demo-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(45, 90, 39, 0.3);
+        }
+        
+        .demo-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .ai-demo-tips {
+            background: linear-gradient(135deg, #e8f5e8, #f0f8f0);
+            border: 2px solid #2d5a27;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .ai-demo-tips h3 {
+            color: #2d5a27;
+            margin: 0 0 15px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .ai-demo-tips ul {
+            margin: 0;
+            padding-left: 20px;
+            color: #2d5a27;
+        }
+        
+        .ai-demo-tips li {
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-container">
+        <div class="demo-header">
+            <h1>🤖 AI Calculator Demo</h1>
+            <p>Experience real-time AI assistance powered by ClimateBERT</p>
+        </div>
+        
+        <div class="demo-content">
+            <div id="status-panel" class="status-panel loading">
+                <h3>🚀 Initializing AI-Powered Calculator</h3>
+                <p>Setting up ClimateBERT integration...</p>
+            </div>
+            
+            <div class="ai-demo-tips">
+                <h3>🧠 What to Expect</h3>
+                <ul>
+                    <li><strong>Real-time AI Tips:</strong> Get instant feedback as you enter values</li>
+                    <li><strong>Contextual Advice:</strong> ClimateBERT provides personalized recommendations</li>
+                    <li><strong>Smart Validation:</strong> AI helps identify unusual values and suggests improvements</li>
+                    <li><strong>Progressive Enhancement:</strong> Falls back to rule-based tips if AI is unavailable</li>
+                </ul>
+            </div>
+            
+            <div style="text-align: center; margin: 30px 0;">
+                <button id="init-button" class="demo-button" onclick="initializeAICalculator()">
+                    <span>🚀</span>
+                    Initialize AI Calculator
+                </button>
+                <button id="demo-button" class="demo-button" onclick="runAIDemo()" disabled>
+                    <span>🎭</span>
+                    Run AI Demo
+                </button>
+            </div>
+            
+            <div class="calculator-wrapper" id="calculator-container">
+                <!-- Calculator will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { CarbonCalculator } from '/src/components/calculator.js';
+        
+        let calculator = null;
+        let isInitialized = false;
+        
+        // Status panel helper
+        function updateStatus(type, title, message) {
+            const panel = document.getElementById('status-panel');
+            panel.className = `status-panel ${type}`;
+            panel.innerHTML = `
+                <h3>${title}</h3>
+                <p>${message}</p>
+            `;
+        }
+        
+        // Initialize AI Calculator
+        window.initializeAICalculator = async function() {
+            const initButton = document.getElementById('init-button');
+            
+            try {
+                initButton.disabled = true;
+                updateStatus('loading', '🔄 Starting AI Calculator', 'Initializing ClimateBERT models and calculator components...');
+                
+                console.log('🚀 Initializing AI-powered calculator demo');
+                
+                // Create calculator instance
+                calculator = new CarbonCalculator();
+                
+                // Initialize calculator with AI support
+                const container = document.getElementById('calculator-container');
+                await calculator.init(container);
+                
+                updateStatus('success', '✅ AI Calculator Ready!', 'ClimateBERT integration active. Try entering values to see AI assistance in action.');
+                
+                document.getElementById('demo-button').disabled = false;
+                isInitialized = true;
+                
+                console.log('✅ AI Calculator initialized successfully');
+                console.log('📝 Form fields now have real-time AI assistance');
+                
+            } catch (error) {
+                updateStatus('error', '❌ Initialization Failed', `Error: ${error.message}`);
+                console.error('❌ Calculator initialization error:', error);
+                initButton.disabled = false;
+            }
+        };
+        
+        // Run AI Demo
+        window.runAIDemo = async function() {
+            if (!isInitialized) return;
+            
+            const demoButton = document.getElementById('demo-button');
+            demoButton.disabled = true;
+            
+            updateStatus('loading', '🎭 Running AI Demo', 'Demonstrating AI field assistance with sample values...');
+            
+            console.log('🎭 Starting AI assistance demonstration');
+            
+            // Simulate user interactions with AI feedback
+            const demoInputs = [
+                { selector: 'input[name="electricity"]', value: '450', description: 'Monthly electricity usage' },
+                { selector: 'select[name="cookingFuel"]', value: 'gas', description: 'Cooking fuel selection' },
+                { selector: 'input[name="householdSize"]', value: '3', description: 'Household size' }
+            ];
+            
+            for (let i = 0; i < demoInputs.length; i++) {
+                const input = demoInputs[i];
+                
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                const field = document.querySelector(input.selector);
+                if (field) {
+                    console.log(`📝 Demo input: ${input.description} = "${input.value}"`);
+                    
+                    // Focus field first
+                    field.focus();
+                    
+                    // Set value and trigger AI assistance
+                    field.value = input.value;
+                    field.dispatchEvent(new Event('input', { bubbles: true }));
+                    
+                    updateStatus('loading', '🤖 AI Processing', `Analyzing ${input.description}: "${input.value}"`);
+                }
+            }
+            
+            await new Promise(resolve => setTimeout(resolve, 3000));
+            
+            updateStatus('success', '🎉 AI Demo Complete!', 'All fields tested with AI assistance. Try entering your own values to see personalized tips.');
+            
+            demoButton.disabled = false;
+            console.log('✅ AI demonstration completed successfully');
+        };
+        
+        // Auto-start
+        console.log('🎯 AI Calculator Demo Page Ready');
+        console.log('📋 Click "Initialize AI Calculator" to experience ClimateBERT integration');
+    </script>
+</body>
+</html>

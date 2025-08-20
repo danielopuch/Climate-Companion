@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClimateBERT Live Test - Climate Companion</title>
+    <link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+    <div id="app">
+        <div class="container">
+            <h1>🧠 ClimateBERT Live Integration Test</h1>
+            
+            <div class="test-section">
+                <h2>🔍 Browser Capabilities</h2>
+                <div id="browser-check">Checking...</div>
+                
+                <h2>🤖 AI Engine Status</h2>
+                <div id="ai-status">Initializing...</div>
+                
+                <h2>📊 Live Test Results</h2>
+                <div id="test-results">Ready to test...</div>
+                
+                <h2>💬 Interactive Climate Chat</h2>
+                <div id="chat-container" style="margin-top: 20px;">
+                    <!-- GreenAI component will be loaded here -->
+                </div>
+                
+                <h2>🧪 Manual Testing</h2>
+                <div class="manual-test">
+                    <textarea id="test-query" placeholder="Enter your climate question..." rows="2" style="width: 100%; margin-bottom: 10px;">
+How can I reduce my carbon emissions from transportation?
+                    </textarea>
+                    <button id="test-button" onclick="testQuery()">Test ClimateBERT</button>
+                    <div id="query-result" style="margin-top: 15px; padding: 15px; background: #f5f7fa; border-radius: 5px;">
+                        Results will appear here...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { ClimateInferenceEngine } from './src/utils/climate-inference.js';
+        import { GreenAI } from './src/components/greenai.js';
+
+        let globalEngine = null;
+        let greenAI = null;
+
+        // Test functions
+        window.testQuery = async function() {
+            const query = document.getElementById('test-query').value;
+            const resultDiv = document.getElementById('query-result');
+            const button = document.getElementById('test-button');
+            
+            try {
+                button.disabled = true;
+                resultDiv.innerHTML = '🔄 Processing with ClimateBERT...';
+                
+                if (!globalEngine) {
+                    resultDiv.innerHTML = '❌ Engine not initialized';
+                    return;
+                }
+                
+                const context = {
+                    carbonFootprint: { transport: 2.5, energy: 3.2, total: 7.8 },
+                    location: { country: 'US', district: 'California' },
+                    lifestyle: { transport: 'car', energy: 'mixed' }
+                };
+                
+                const startTime = Date.now();
+                const advice = await globalEngine.getClimateAdvice(query, context);
+                const duration = Date.now() - startTime;
+                
+                resultDiv.innerHTML = `
+                    <div style="margin-bottom: 10px;">
+                        <strong>⏱️ Response Time:</strong> ${duration}ms<br>
+                        <strong>🔍 Source:</strong> ${advice.source}<br>
+                        <strong>📊 Confidence:</strong> ${(advice.confidence * 100).toFixed(1)}%<br>
+                        ${advice.category ? `<strong>🏷️ Category:</strong> ${advice.category}<br>` : ''}
+                    </div>
+                    <div style="background: white; padding: 10px; border-radius: 3px; border-left: 3px solid #2d5a27;">
+                        <strong>💡 Advice:</strong><br>
+                        ${typeof advice.content === 'string' ? advice.content : JSON.stringify(advice.content, null, 2)}
+                    </div>
+                `;
+                
+            } catch (error) {
+                resultDiv.innerHTML = `❌ Error: ${error.message}`;
+            } finally {
+                button.disabled = false;
+            }
+        };
+
+        async function runComprehensiveTest() {
+            const browserCheck = document.getElementById('browser-check');
+            const aiStatus = document.getElementById('ai-status');
+            const testResults = document.getElementById('test-results');
+            
+            try {
+                // 1. Check browser capabilities
+                browserCheck.innerHTML = `
+                    <div>
+                        <strong>WebAssembly:</strong> ${typeof WebAssembly !== 'undefined' ? '✅' : '❌'}<br>
+                        <strong>Web Workers:</strong> ${typeof Worker !== 'undefined' ? '✅' : '❌'}<br>
+                        <strong>Device Memory:</strong> ${navigator.deviceMemory ? navigator.deviceMemory + 'GB' : 'Unknown'}<br>
+                        <strong>User Agent:</strong> ${navigator.userAgent.substring(0, 50)}...
+                    </div>
+                `;
+                
+                // 2. Initialize climate inference engine
+                aiStatus.innerHTML = '🔄 Loading ClimateBERT models...';
+                globalEngine = new ClimateInferenceEngine();
+                
+                const initStart = Date.now();
+                await globalEngine.initialize();
+                const initTime = Date.now() - initStart;
+                
+                const aiMode = globalEngine.models.fallbackMode ? 'Rule-based Fallback' : 'ClimateBERT Active';
+                const aiColor = globalEngine.models.fallbackMode ? '#f59e0b' : '#10b981';
+                
+                aiStatus.innerHTML = `
+                    <div style="color: ${aiColor}; font-weight: bold;">
+                        🤖 ${aiMode}
+                    </div>
+                    <div style="margin-top: 5px; font-size: 14px;">
+                        <strong>Initialization:</strong> ${initTime}ms<br>
+                        <strong>Models Available:</strong> ${globalEngine.models.classifier && globalEngine.models.advisor ? 'Both' : 'Limited'}<br>
+                        <strong>Status:</strong> ${globalEngine.initialized ? 'Ready' : 'Failed'}
+                    </div>
+                `;
+                
+                // 3. Run quick tests
+                testResults.innerHTML = '🔄 Running test scenarios...';
+                
+                const tests = [
+                    {
+                        name: 'Transportation Query',
+                        query: 'How do I reduce transport emissions?',
+                        context: { carbonFootprint: { transport: 3.0 } }
+                    },
+                    {
+                        name: 'Energy Query', 
+                        query: 'Best ways to save energy at home?',
+                        context: { carbonFootprint: { energy: 4.0 } }
+                    },
+                    {
+                        name: 'General Climate',
+                        query: 'What can I do about climate change?',
+                        context: { carbonFootprint: { total: 8.0 } }
+                    }
+                ];
+                
+                let results = '<div style="display: grid; gap: 10px;">';
+                
+                for (const test of tests) {
+                    try {
+                        const startTime = Date.now();
+                        const advice = await globalEngine.getClimateAdvice(test.query, test.context);
+                        const duration = Date.now() - startTime;
+                        
+                        results += `
+                            <div style="padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                                <strong>${test.name}</strong><br>
+                                <small>⏱️ ${duration}ms | 🔍 ${advice.source} | 📊 ${(advice.confidence * 100).toFixed(0)}%</small>
+                            </div>
+                        `;
+                    } catch (error) {
+                        results += `
+                            <div style="padding: 10px; border: 1px solid #f87171; border-radius: 5px; background: #fef2f2;">
+                                <strong>${test.name}</strong><br>
+                                <small>❌ ${error.message}</small>
+                            </div>
+                        `;
+                    }
+                }
+                
+                results += '</div>';
+                testResults.innerHTML = results;
+                
+                // 4. Initialize GreenAI chat component
+                const chatContainer = document.getElementById('chat-container');
+                greenAI = new GreenAI();
+                
+                await greenAI.init(chatContainer, () => {
+                    console.log('GreenAI conversation completed');
+                });
+                
+            } catch (error) {
+                console.error('Test failed:', error);
+                aiStatus.innerHTML = `❌ Error: ${error.message}`;
+                testResults.innerHTML = `❌ Test failed: ${error.message}`;
+            }
+        }
+
+        // Run test when page loads
+        window.addEventListener('load', runComprehensiveTest);
+    </script>
+
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f7fa;
+        }
+        
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #2d5a27;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h2 {
+            color: #4a7c59;
+            margin: 25px 0 10px;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 5px;
+        }
+        
+        .test-section > div {
+            padding: 15px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .manual-test button {
+            background: #2d5a27;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        .manual-test button:hover:not(:disabled) {
+            background: #4a7c59;
+        }
+        
+        .manual-test button:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+        
+        textarea {
+            font-family: inherit;
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 5px;
+            resize: vertical;
+        }
+        
+        #chat-container {
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            overflow: hidden;
+            min-height: 400px;
+        }
+    </style>
+</body>
+</html>

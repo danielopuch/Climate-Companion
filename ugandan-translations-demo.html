@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Ugandan Translations Demo - Climate Companion</title>
+    <link rel="stylesheet" href="/src/style.css">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #2d5a27 0%, #4a7c59 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .demo-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        
+        .demo-header {
+            background: linear-gradient(135deg, #2d5a27, #4a7c59);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .demo-content {
+            padding: 40px;
+        }
+        
+        .section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 2px solid #e9ecef;
+        }
+        
+        .section-title {
+            color: #2d5a27;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .status-panel {
+            background: #d1ecf1;
+            border: 2px solid #bee5eb;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            text-align: center;
+            color: #0c5460;
+        }
+        
+        .language-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .language-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .language-card:hover {
+            border-color: #2d5a27;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(45, 90, 39, 0.1);
+        }
+        
+        .language-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #2d5a27;
+        }
+        
+        .translation-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-bottom: 10px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .translation-input:focus {
+            border-color: #2d5a27;
+            outline: none;
+        }
+        
+        .translation-output {
+            background: #e8f5e8;
+            border: 2px solid #2d5a27;
+            border-radius: 8px;
+            padding: 12px;
+            font-weight: 500;
+            color: #2d5a27;
+            min-height: 20px;
+        }
+        
+        .test-button {
+            background: linear-gradient(135deg, #2d5a27, #4a7c59);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            margin: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .test-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(45, 90, 39, 0.3);
+        }
+        
+        .test-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .console-output {
+            background: #1a1a1a;
+            color: #00ff41;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            margin-top: 20px;
+            border: 2px solid #333;
+        }
+        
+        .dataset-info {
+            background: linear-gradient(135deg, #e8f5e8, #f0f8f0);
+            border: 2px solid #2d5a27;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .dataset-info h3 {
+            color: #2d5a27;
+            margin: 0 0 15px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .feature-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 8px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .stat-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border: 2px solid #e9ecef;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2d5a27;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-container">
+        <div class="demo-header">
+            <h1>🌍 AI Ugandan Translations</h1>
+            <p>Powered by gimmy256/ugandan_languages Dataset & ClimateBERT AI</p>
+        </div>
+        
+        <div class="demo-content">
+            <div class="dataset-info">
+                <h3>📚 Dataset Integration</h3>
+                <p><strong>Source:</strong> <code>gimmy256/ugandan_languages</code> from Hugging Face</p>
+                <p><strong>Purpose:</strong> AI-powered translation for climate and environmental terms in Ugandan languages</p>
+                
+                <div class="feature-list">
+                    <div class="feature-item">
+                        <span>🤖</span>
+                        <span>ClimateBERT-enhanced translations</span>
+                    </div>
+                    <div class="feature-item">
+                        <span>🗣️</span>
+                        <span>10+ Ugandan languages supported</span>
+                    </div>
+                    <div class="feature-item">
+                        <span>🌱</span>
+                        <span>Climate-focused terminology</span>
+                    </div>
+                    <div class="feature-item">
+                        <span>⚡</span>
+                        <span>Real-time translation</span>
+                    </div>
+                    <div class="feature-item">
+                        <span>🗄️</span>
+                        <span>Intelligent caching</span>
+                    </div>
+                    <div class="feature-item">
+                        <span>🔄</span>
+                        <span>Fallback mechanisms</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2 class="section-title">
+                    <span>🚀</span>
+                    System Initialization
+                </h2>
+                <div id="status-panel" class="status-panel">
+                    <h3>🔄 Initializing Translation Engine</h3>
+                    <p>Loading gimmy256/ugandan_languages dataset and AI models...</p>
+                </div>
+                <button onclick="initializeTranslations()" class="test-button" id="init-btn">
+                    Initialize Translation System
+                </button>
+                <button onclick="runTranslationTests()" class="test-button" id="test-btn" disabled>
+                    Run Translation Tests
+                </button>
+            </div>
+            
+            <div class="section">
+                <h2 class="section-title">
+                    <span>🗣️</span>
+                    Interactive Translation Demo
+                </h2>
+                <div class="language-grid" id="translation-grid">
+                    <!-- Translation cards will be populated here -->
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2 class="section-title">
+                    <span>📊</span>
+                    Translation Statistics
+                </h2>
+                <div class="stats-grid" id="stats-grid">
+                    <div class="stat-item">
+                        <div id="languages-count" class="stat-value">0</div>
+                        <div class="stat-label">Languages</div>
+                    </div>
+                    <div class="stat-item">
+                        <div id="cache-size" class="stat-value">0</div>
+                        <div class="stat-label">Cached Translations</div>
+                    </div>
+                    <div class="stat-item">
+                        <div id="ai-translations" class="stat-value">0</div>
+                        <div class="stat-label">AI Translations</div>
+                    </div>
+                    <div class="stat-item">
+                        <div id="success-rate" class="stat-value">0%</div>
+                        <div class="stat-label">Success Rate</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2 class="section-title">
+                    <span>📋</span>
+                    Real-time Console
+                </h2>
+                <div id="console-output" class="console-output">
+[System] AI Ugandan Translations Demo Loading...
+                </div>
+                <button onclick="clearConsole()" class="test-button">Clear Console</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { LanguageManager } from '/src/utils/language.js';
+        import { UgandanTranslationEngine } from '/src/utils/ugandan-translations.js';
+        
+        let languageManager = null;
+        let translationEngine = null;
+        let translationStats = {
+            aiTranslations: 0,
+            totalTranslations: 0,
+            successfulTranslations: 0
+        };
+        
+        // Console capture
+        const originalConsole = console.log;
+        console.log = function(...args) {
+            originalConsole.apply(console, arguments);
+            const output = document.getElementById('console-output');
+            const timestamp = new Date().toLocaleTimeString();
+            output.textContent += `[${timestamp}] ${args.join(' ')}\n`;
+            output.scrollTop = output.scrollHeight;
+        };
+        
+        // Initialize translation system
+        window.initializeTranslations = async function() {
+            const statusPanel = document.getElementById('status-panel');
+            const initBtn = document.getElementById('init-btn');
+            const testBtn = document.getElementById('test-btn');
+            
+            try {
+                initBtn.disabled = true;
+                statusPanel.innerHTML = `
+                    <h3>🔄 Loading Dataset</h3>
+                    <p>Connecting to gimmy256/ugandan_languages dataset...</p>
+                `;
+                
+                console.log('🚀 Initializing AI-powered Ugandan translation system');
+                console.log('📚 Dataset: gimmy256/ugandan_languages from Hugging Face');
+                
+                // Initialize translation engine
+                translationEngine = new UgandanTranslationEngine();
+                await translationEngine.initialize();
+                
+                console.log('✅ Translation engine initialized');
+                
+                // Initialize language manager
+                languageManager = new LanguageManager();
+                await languageManager.init();
+                
+                console.log('✅ Language manager with AI translations ready');
+                
+                statusPanel.innerHTML = `
+                    <h3>✅ System Ready!</h3>
+                    <p>AI-powered Ugandan translations are now active. Try the interactive demo below.</p>
+                `;
+                
+                // Create translation interface
+                createTranslationInterface();
+                updateStats();
+                
+                testBtn.disabled = false;
+                
+            } catch (error) {
+                console.error('❌ Translation system initialization failed:', error);
+                statusPanel.innerHTML = `
+                    <h3>❌ Initialization Failed</h3>
+                    <p>Error: ${error.message}</p>
+                `;
+                initBtn.disabled = false;
+            }
+        };
+        
+        function createTranslationInterface() {
+            const grid = document.getElementById('translation-grid');
+            const languages = [
+                { code: 'lg', name: 'Luganda', flag: '🇺🇬' },
+                { code: 'ach', name: 'Acholi', flag: '🇺🇬' },
+                { code: 'luo', name: 'Luo', flag: '🇺🇬' },
+                { code: 'teo', name: 'Ateso', flag: '🇺🇬' }
+            ];
+            
+            grid.innerHTML = languages.map(lang => `
+                <div class="language-card">
+                    <div class="language-header">
+                        <span>${lang.flag}</span>
+                        <span>${lang.name}</span>
+                    </div>
+                    <input type="text" 
+                           class="translation-input" 
+                           placeholder="Enter English text to translate..."
+                           onkeyup="translateText(this.value, '${lang.code}')"
+                           data-lang="${lang.code}">
+                    <div class="translation-output" id="output-${lang.code}">
+                        Translation will appear here...
+                    </div>
+                </div>
+            `).join('');
+            
+            console.log('🎨 Interactive translation interface created');
+        }
+        
+        // Real-time translation
+        window.translateText = async function(text, targetLang) {
+            if (!text.trim() || !languageManager) return;
+            
+            const outputEl = document.getElementById(`output-${targetLang}`);
+            outputEl.textContent = 'Translating...';
+            
+            try {
+                translationStats.totalTranslations++;
+                
+                console.log(`🔄 Translating to ${targetLang}: "${text}"`);
+                
+                const translation = await languageManager.translateText(text, 'en', targetLang);
+                
+                if (translation && translation !== text) {
+                    outputEl.textContent = translation;
+                    translationStats.successfulTranslations++;
+                    if (translation.includes('🤖') || translation !== text) {
+                        translationStats.aiTranslations++;
+                    }
+                    console.log(`✅ Translation: "${text}" → "${translation}"`);
+                } else {
+                    outputEl.textContent = 'Translation not available';
+                    console.log(`⚠️ No translation available for: "${text}"`);
+                }
+                
+                updateStats();
+                
+            } catch (error) {
+                outputEl.textContent = 'Translation error';
+                console.error(`❌ Translation error:`, error);
+            }
+        };
+        
+        // Run automated tests
+        window.runTranslationTests = async function() {
+            if (!translationEngine) return;
+            
+            console.log('🧪 Running comprehensive translation tests...');
+            
+            const testPhrases = [
+                'Climate Companion',
+                'Carbon footprint',
+                'Calculate my footprint',
+                'First name',
+                'Last name',
+                'Dashboard',
+                'Community',
+                'Loading...',
+                'Energy usage',
+                'Transportation'
+            ];
+            
+            const testLanguages = ['lg', 'ach', 'luo', 'teo'];
+            
+            for (const phrase of testPhrases) {
+                console.log(`🔍 Testing phrase: "${phrase}"`);
+                
+                for (const lang of testLanguages) {
+                    try {
+                        const translation = await languageManager.translateText(phrase, 'en', lang);
+                        const success = translation && translation !== phrase;
+                        console.log(`${success ? '✅' : '❌'} ${lang}: "${phrase}" → "${translation}"`);
+                    } catch (error) {
+                        console.log(`❌ ${lang}: Error translating "${phrase}"`);
+                    }
+                }
+                
+                await new Promise(resolve => setTimeout(resolve, 100));
+            }
+            
+            console.log('🎉 Translation tests completed!');
+            updateStats();
+        };
+        
+        function updateStats() {
+            if (!translationEngine) return;
+            
+            const stats = translationEngine.getTranslationStats();
+            
+            document.getElementById('languages-count').textContent = stats.supportedLanguages;
+            document.getElementById('cache-size').textContent = stats.cacheSize;
+            document.getElementById('ai-translations').textContent = translationStats.aiTranslations;
+            
+            const successRate = translationStats.totalTranslations > 0 
+                ? Math.round((translationStats.successfulTranslations / translationStats.totalTranslations) * 100)
+                : 0;
+            document.getElementById('success-rate').textContent = `${successRate}%`;
+        }
+        
+        // Clear console
+        window.clearConsole = function() {
+            document.getElementById('console-output').textContent = '[System] Console cleared...\n';
+        };
+        
+        // Auto-start demo
+        console.log('🎯 AI Ugandan Translations Demo Ready');
+        console.log('📚 Dataset: gimmy256/ugandan_languages');
+        console.log('🤖 AI Engine: ClimateBERT-enhanced translations');
+        console.log('📋 Click "Initialize Translation System" to begin');
+    </script>
+</body>
+</html>

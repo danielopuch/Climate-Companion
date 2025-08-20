@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete Translation Integration Test</title>
+    <link rel="stylesheet" href="/src/style.css">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #2d5a27 0%, #4a7c59 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .test-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        
+        .test-header {
+            background: linear-gradient(135deg, #2d5a27, #4a7c59);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .test-content {
+            padding: 40px;
+        }
+        
+        .test-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 2px solid #e9ecef;
+        }
+        
+        .test-title {
+            color: #2d5a27;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .integration-demo {
+            background: white;
+            border: 2px solid #2d5a27;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .demo-app-header {
+            background: linear-gradient(135deg, #2d5a27, #4a7c59);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .demo-title {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+        
+        .demo-language-selector {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .demo-language-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .demo-language-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            min-width: 200px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            z-index: 1000;
+            display: none;
+        }
+        
+        .demo-language-menu.show {
+            display: block;
+        }
+        
+        .demo-language-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 15px;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .demo-language-option:hover {
+            background: #f8f9fa;
+        }
+        
+        .demo-language-option.active {
+            background: #2d5a27;
+            color: white;
+        }
+        
+        .demo-content-area {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            min-height: 200px;
+        }
+        
+        .translation-status {
+            background: #e8f5e8;
+            border: 2px solid #2d5a27;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .console-output {
+            background: #1a1a1a;
+            color: #00ff41;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            margin-top: 20px;
+            border: 2px solid #333;
+        }
+        
+        .test-button {
+            background: linear-gradient(135deg, #2d5a27, #4a7c59);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            margin: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .test-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(45, 90, 39, 0.3);
+        }
+        
+        .test-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <div class="test-header">
+            <h1>🔗 Complete Translation Integration</h1>
+            <p>Testing gimmy256/ugandan_languages dataset with full application integration</p>
+        </div>
+        
+        <div class="test-content">
+            <div class="test-section">
+                <h2 class="test-title">
+                    <span>🚀</span>
+                    System Integration Status
+                </h2>
+                <div id="status-display" class="translation-status">
+                    <span>⏳</span>
+                    <span>Initializing integrated translation system...</span>
+                </div>
+                <button onclick="initializeIntegratedSystem()" class="test-button" id="init-btn">
+                    Initialize Full System
+                </button>
+                <button onclick="testFullWorkflow()" class="test-button" id="workflow-btn" disabled>
+                    Test Complete Workflow
+                </button>
+            </div>
+            
+            <div class="test-section">
+                <h2 class="test-title">
+                    <span>🎮</span>
+                    Live Application Demo
+                </h2>
+                <p>This demo shows the complete Climate Companion interface with AI-powered Ugandan translations:</p>
+                
+                <div class="integration-demo">
+                    <div class="demo-app-header">
+                        <div class="demo-title" id="demo-app-title">Climate Companion</div>
+                        <div class="demo-language-selector">
+                            <button class="demo-language-btn" onclick="toggleLanguageMenu()">
+                                <span id="current-lang-flag">🇺🇸</span>
+                                <span id="current-lang-name">English</span>
+                                <span>▼</span>
+                            </button>
+                            <div class="demo-language-menu" id="language-menu">
+                                <button class="demo-language-option active" onclick="changeLanguage('en', '🇺🇸', 'English')">
+                                    <span>🇺🇸</span>
+                                    <span>English</span>
+                                </button>
+                                <button class="demo-language-option" onclick="changeLanguage('lg', '🇺🇬', 'Luganda')">
+                                    <span>🇺🇬</span>
+                                    <span>Luganda</span>
+                                </button>
+                                <button class="demo-language-option" onclick="changeLanguage('ach', '🇺🇬', 'Acholi')">
+                                    <span>🇺🇬</span>
+                                    <span>Acholi</span>
+                                </button>
+                                <button class="demo-language-option" onclick="changeLanguage('luo', '🇺🇬', 'Luo')">
+                                    <span>🇺🇬</span>
+                                    <span>Dholuo</span>
+                                </button>
+                                <button class="demo-language-option" onclick="changeLanguage('teo', '🇺🇬', 'Ateso')">
+                                    <span>🇺🇬</span>
+                                    <span>Ateso</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="demo-content-area">
+                        <h3 id="demo-calculator-title">🧮 Carbon Footprint Calculator</h3>
+                        <p id="demo-subtitle">Calculate your carbon footprint with AI-powered insights</p>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0;">
+                            <div>
+                                <label id="demo-firstname-label">First Name:</label>
+                                <input type="text" placeholder="Enter your first name" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+                            </div>
+                            <div>
+                                <label id="demo-lastname-label">Last Name:</label>
+                                <input type="text" placeholder="Enter your last name" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+                            </div>
+                        </div>
+                        
+                        <button id="demo-calculate-btn" style="background: #2d5a27; color: white; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer;">
+                            Calculate My Footprint
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="test-section">
+                <h2 class="test-title">
+                    <span>📊</span>
+                    Translation Performance
+                </h2>
+                <div id="performance-metrics" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px;">
+                    <div style="text-align: center; padding: 15px; background: white; border-radius: 8px;">
+                        <div id="total-translations" style="font-size: 24px; font-weight: bold; color: #2d5a27;">0</div>
+                        <div style="font-size: 14px; color: #666;">Total Translations</div>
+                    </div>
+                    <div style="text-align: center; padding: 15px; background: white; border-radius: 8px;">
+                        <div id="ai-powered" style="font-size: 24px; font-weight: bold; color: #2d5a27;">0</div>
+                        <div style="font-size: 14px; color: #666;">AI-Powered</div>
+                    </div>
+                    <div style="text-align: center; padding: 15px; background: white; border-radius: 8px;">
+                        <div id="avg-time" style="font-size: 24px; font-weight: bold; color: #2d5a27;">0ms</div>
+                        <div style="font-size: 14px; color: #666;">Avg Response Time</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="test-section">
+                <h2 class="test-title">
+                    <span>📋</span>
+                    System Console
+                </h2>
+                <div id="console-output" class="console-output">
+[System] Complete Translation Integration Test Ready...
+                </div>
+                <button onclick="clearConsole()" class="test-button">Clear Console</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { LanguageManager } from '/src/utils/language.js';
+        import { UgandanTranslationEngine } from '/src/utils/ugandan-translations.js';
+        
+        let languageManager = null;
+        let currentLanguage = 'en';
+        let translationMetrics = {
+            total: 0,
+            aiPowered: 0,
+            responseTimes: []
+        };
+        
+        // Console capture
+        const originalConsole = console.log;
+        console.log = function(...args) {
+            originalConsole.apply(console, arguments);
+            const output = document.getElementById('console-output');
+            const timestamp = new Date().toLocaleTimeString();
+            output.textContent += `[${timestamp}] ${args.join(' ')}\n`;
+            output.scrollTop = output.scrollHeight;
+        };
+        
+        // Initialize the complete integrated system
+        window.initializeIntegratedSystem = async function() {
+            const statusEl = document.getElementById('status-display');
+            const initBtn = document.getElementById('init-btn');
+            const workflowBtn = document.getElementById('workflow-btn');
+            
+            try {
+                initBtn.disabled = true;
+                statusEl.innerHTML = '<span>🔄</span><span>Loading gimmy256/ugandan_languages dataset...</span>';
+                
+                console.log('🚀 Initializing complete translation integration');
+                console.log('📚 Dataset: gimmy256/ugandan_languages');
+                console.log('🤖 AI Engine: ClimateBERT + Ugandan Languages');
+                
+                // Initialize language manager with AI translations
+                languageManager = new LanguageManager();
+                await languageManager.init();
+                
+                console.log('✅ Complete system ready with AI-powered Ugandan translations');
+                
+                statusEl.innerHTML = '<span>✅</span><span>AI-powered Ugandan translations active!</span>';
+                workflowBtn.disabled = false;
+                
+            } catch (error) {
+                console.error('❌ System initialization failed:', error);
+                statusEl.innerHTML = '<span>❌</span><span>Initialization failed: ' + error.message + '</span>';
+                initBtn.disabled = false;
+            }
+        };
+        
+        // Change language in demo
+        window.changeLanguage = async function(langCode, flag, name) {
+            if (!languageManager) {
+                console.log('⚠️ System not initialized');
+                return;
+            }
+            
+            console.log(`🔄 Switching to ${name} (${langCode})`);
+            
+            currentLanguage = langCode;
+            
+            // Update UI
+            document.getElementById('current-lang-flag').textContent = flag;
+            document.getElementById('current-lang-name').textContent = name;
+            
+            // Update active state
+            document.querySelectorAll('.demo-language-option').forEach(opt => opt.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Close menu
+            document.getElementById('language-menu').classList.remove('show');
+            
+            // Translate interface elements
+            await translateInterface(langCode);
+            
+            updateMetrics();
+        };
+        
+        async function translateInterface(langCode) {
+            const startTime = performance.now();
+            
+            const elements = [
+                { id: 'demo-app-title', text: 'Climate Companion' },
+                { id: 'demo-calculator-title', text: '🧮 Carbon Footprint Calculator' },
+                { id: 'demo-subtitle', text: 'Calculate your carbon footprint with AI-powered insights' },
+                { id: 'demo-firstname-label', text: 'First Name:' },
+                { id: 'demo-lastname-label', text: 'Last Name:' },
+                { id: 'demo-calculate-btn', text: 'Calculate My Footprint' }
+            ];
+            
+            console.log(`🔄 Translating ${elements.length} interface elements to ${langCode}`);
+            
+            for (const element of elements) {
+                try {
+                    const translation = await languageManager.translateText(element.text, 'en', langCode);
+                    const el = document.getElementById(element.id);
+                    
+                    if (el && translation && translation !== element.text) {
+                        el.textContent = translation;
+                        translationMetrics.aiPowered++;
+                        console.log(`🤖 "${element.text}" → "${translation}"`);
+                    } else {
+                        console.log(`📋 "${element.text}" (no translation available)`);
+                    }
+                    
+                    translationMetrics.total++;
+                    
+                } catch (error) {
+                    console.error(`❌ Translation error for "${element.text}":`, error);
+                }
+            }
+            
+            const endTime = performance.now();
+            const responseTime = endTime - startTime;
+            translationMetrics.responseTimes.push(responseTime);
+            
+            console.log(`✅ Interface translation completed in ${responseTime.toFixed(2)}ms`);
+        }
+        
+        // Toggle language menu
+        window.toggleLanguageMenu = function() {
+            const menu = document.getElementById('language-menu');
+            menu.classList.toggle('show');
+        };
+        
+        // Test complete workflow
+        window.testFullWorkflow = async function() {
+            if (!languageManager) return;
+            
+            console.log('🧪 Testing complete translation workflow...');
+            
+            const testLanguages = ['lg', 'ach', 'luo', 'teo'];
+            
+            for (const lang of testLanguages) {
+                console.log(`\n🔄 Testing workflow for ${lang}:`);
+                
+                // Simulate language change
+                await changeLanguage(lang, '🇺🇬', lang.toUpperCase());
+                
+                // Wait for translations to complete
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                console.log(`✅ ${lang} workflow test completed`);
+            }
+            
+            // Reset to English
+            await changeLanguage('en', '🇺🇸', 'English');
+            
+            console.log('🎉 Complete workflow test finished!');
+            updateMetrics();
+        };
+        
+        function updateMetrics() {
+            document.getElementById('total-translations').textContent = translationMetrics.total;
+            document.getElementById('ai-powered').textContent = translationMetrics.aiPowered;
+            
+            if (translationMetrics.responseTimes.length > 0) {
+                const avgTime = translationMetrics.responseTimes.reduce((a, b) => a + b, 0) / translationMetrics.responseTimes.length;
+                document.getElementById('avg-time').textContent = `${avgTime.toFixed(0)}ms`;
+            }
+        }
+        
+        // Clear console
+        window.clearConsole = function() {
+            document.getElementById('console-output').textContent = '[System] Console cleared...\n';
+        };
+        
+        // Close language menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const menu = document.getElementById('language-menu');
+            const button = document.querySelector('.demo-language-btn');
+            
+            if (!menu.contains(event.target) && !button.contains(event.target)) {
+                menu.classList.remove('show');
+            }
+        });
+        
+        // Auto-start
+        console.log('🎯 Complete Translation Integration Test Ready');
+        console.log('📚 Dataset: gimmy256/ugandan_languages from Hugging Face');
+        console.log('🤖 AI: ClimateBERT-enhanced translation engine');
+        console.log('🔗 Integration: Full application workflow testing');
+        console.log('📋 Click "Initialize Full System" to begin complete integration test');
+    </script>
+</body>
+</html>
